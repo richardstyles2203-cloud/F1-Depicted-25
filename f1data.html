@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 2025 Season Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <style>
+        :root {
+            /* 2025 Team Colors */
+            --mercedes: #00D2BE;
+            --redbull: #0600EF;
+            --ferrari: #DC0000;
+            --mclaren: #FF8000;
+            --alpine: #0090FF;
+            --astonmartin: #006F62;
+            --rb: #0036FF;
+            --sauber: #52E252;
+            --haas: #B6BABD;
+            --williams: #00A0DE;
+            
+            /* UI Colors */
+            --dark-bg: #0a0a0a;
+            --dark-card: #1a1a1a;
+            --darker-card: #151515;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --accent: #e10600;
+            --border-color: #333333;
+            --hover-color: #222222;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding-bottom: 50px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background: linear-gradient(rgba(10, 10, 10, 0.9), rgba(10, 10, 10, 0.95)), 
+                        url('https://images.unsplash.com/photo-1593941707882-a5bba5331fda?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            padding: 40px 0;
+            text-align: center;
+            border-bottom: 3px solid var(--accent);
+            margin-bottom: 30px;
+        }
+        
+        .header-content h1 {
+            font-size: 3.2rem;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .header-content p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin: 0 auto 25px;
+        }
+        
+        .season-tag {
+            display: inline-block;
+            background-color: var(--accent);
+            color: white;
+            padding: 8px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-top: 10px;
+        }
+        
+        /* Navigation */
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            background-color: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+        
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        
+        .nav-link:hover {
+            color: var(--accent);
+            background-color: rgba(225, 6, 0, 0.1);
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        /* Graph Grid */
+        .graph-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(600px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .graph-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .graph-card {
+            background-color: var(--dark-card);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+        
+        .graph-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+        
+        .graph-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+        
+        .graph-header h2 {
+            font-size: 1.8rem;
+            color: var(--text-primary);
+        }
+        
+        .graph-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+        
+        /* Driver Cards Grid */
+        .driver-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .driver-card {
+            background-color: var(--dark-card);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+        
+        .driver-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+        
+        .driver-header {
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .driver-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid;
+        }
+        
+        .driver-info {
+            flex: 1;
+        }
+        
+        .driver-name {
+            font-size: 1.6rem;
+            margin-bottom: 5px;
+        }
+        
+        .driver-team {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+        
+        .driver-number {
+            display: inline-block;
+            background-color: var(--darker-card);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .driver-stats {
+            padding: 20px;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+        }
+        
+        .stat-value {
+            font-weight: bold;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--darker-card);
+            padding: 40px 0;
+            margin-top: 50px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .credits {
+            color: var(--text-secondary);
+        }
+        
+        .credits a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .social-link {
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            transition: color 0.3s;
+        }
+        
+        .social-link:hover {
+            color: var(--accent);
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 1024px) {
+            .graph-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content h1 {
+                font-size: 2.5rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: var(--dark-card);
+                flex-direction: column;
+                padding: 20px;
+                border-top: 1px solid var(--border-color);
+                border-bottom: 1px solid var(--border-color);
+            }
+            
+            .nav-links.active {
+                display: flex;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .driver-cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Tooltip Styling */
+        .chart-tooltip {
+            background-color: var(--dark-card) !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: 8px !important;
+            padding: 10px !important;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5) !important;
+        }
+        
+        /* Section Title */
+        .section-title {
+            font-size: 2.5rem;
+            margin: 40px 0 25px;
+            text-align: center;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 3px;
+            background-color: var(--accent);
+        }
+        
+        /* Back to Top Button */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--accent);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+            z-index: 999;
+            border: none;
+        }
+        
+        .back-to-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .back-to-top:hover {
+            transform: translateY(-5px);
+        }
+        
+        /* Team Color Badges */
+        .team-badge {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        
+        /* Driver Headshots in Charts */
+        .driver-headshot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid white;
+            object-fit: cover;
+        }
+        
+        /* Graph Actions */
+        .graph-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .graph-action-btn {
+            background-color: var(--darker-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .graph-action-btn:hover {
+            background-color: var(--hover-color);
+            color: var(--accent);
+        }
+        
+        /* Info Tooltip */
+        .info-tooltip {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* Data Table */
+        .data-table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th, .data-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .data-table th {
+            background-color: var(--darker-card);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        
+        .data-table tr:hover {
+            background-color: var(--hover-color);
+        }
+        
+        /* Table View Toggle */
+        .table-view {
+            display: none;
+        }
+        
+        /* Driver Comparison */
+        .comparison-container {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .comparison-driver {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: var(--darker-card);
+            width: 200px;
+        }
+        
+        /* Performance Rating */
+        .performance-meter {
+            width: 100%;
+            height: 20px;
+            background-color: var(--darker-card);
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .performance-fill {
+            height: 100%;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1>Formula 1 2025 Season Dashboard</h1>
+                <p>Interactive visualization of the 2025 F1 season with driver standings, team comparisons, and advanced statistics</p>
+                <div class="season-tag">2025 Season Analysis</div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Navigation -->
+    <nav class="sticky-nav">
+        <div class="container nav-container">
+            <div class="logo">
+                <h3 style="color: var(--accent);">F1 2025</h3>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="nav-links" id="navLinks">
+                <a href="#wdc" class="nav-link">WDC Standings</a>
+                <a href="#wcc" class="nav-link">WCC Standings</a>
+                <a href="#qualifying" class="nav-link">Qualifying Analysis</a>
+                <a href="#races" class="nav-link">Race Analysis</a>
+                <a href="#performance" class="nav-link">Driver Performance</a>
+                <a href="#drivers" class="nav-link">Driver Information</a>
+                <a href="#creative" class="nav-link">Creative Visualizations</a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="container">
+        <!-- WDC Standings -->
+        <section id="wdc">
+            <h2 class="section-title">World Drivers' Championship Standings</h2>
+            <div class="graph-card">
+                <div class="graph-header">
+                    <h2>WDC Standings 2025</h2>
+                    <div class="graph-actions">
+                        <button class="graph-action-btn" onclick="toggleView('wdcChart', 'wdcTable')">
+                            <i class="fas fa-exchange-alt"></i> Toggle View
+                        </button>
+                    </div>
+                </div>
+                <div class="graph-container">
+                    <canvas id="wdcChart"></canvas>
+                </div>
+                <div id="wdcTable" class="table-view data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Position</th>
+                                <th>Driver</th>
+                                <th>Team</th>
+                                <th>Points</th>
+                                <th>Wins</th>
+                                <th>Podiums</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wdcTableBody">
+                            <!-- Filled by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+        <!-- WCC Standings -->
+        <section id="wcc">
+            <h2 class="section-title">World Constructors' Championship Standings</h2>
+            <div class="graph-card">
+                <div class="graph-header">
+                    <h2>WCC Standings 2025</h2>
+                    <div class="graph-actions">
+                        <button class="graph-action-btn" onclick="toggleView('wccChart', 'wccTable')">
+                            <i class="fas fa-exchange-alt"></i> Toggle View
+                        </button>
+                    </div>
+                </div>
+                <div class="graph-container">
+                    <canvas id="wccChart"></canvas>
+                </div>
+                <div id="wccTable" class="table-view data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Position</th>
+                                <th>Team</th>
+                                <th>Points</th>
+                                <th>Wins</th>
+                                <th>Podiums</th>
+                                <th>Pole Positions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wccTableBody">
+                            <!-- Filled by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Qualifying Analysis -->
+        <section id="qualifying">
+            <h2 class="section-title">Qualifying Analysis</h2>
+            <div class="graph-grid">
+                <div class="graph-card">
+                    <div class="graph-header">
+                        <h2>Qualifying Gap to Teammate</h2>
+                        <div class="graph-actions">
+                            <span class="info-tooltip">
+                                <i class="fas fa-info-circle"></i> Average gap in seconds (negative = faster)
+                            </span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <canvas id="qualifyingGapChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="graph-card">
+                    <div class="graph-header">
+                        <h2>Qualifying Head-to-Head</h2>
+                        <div class="graph-actions">
+                            <span class="info-tooltip">
+                                <i class="fas fa-info-circle"></i> Times driver outqualified teammate
+                            </span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <canvas id="qualifyingH2HChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Race Analysis -->
+        <section id="races">
+            <h2 class="section-title">Race Analysis</h2>
+            <div class="graph-grid">
+                <div class="graph-card">
+                    <div class="graph-header">
+                        <h2>Race Head-to-Head</h2>
+                        <div class="graph-actions">
+                            <span class="info-tooltip">
+                                <i class="fas fa-info-circle"></i> Times driver finished ahead of teammate
+                            </span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <canvas id="raceH2HChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="graph-card">
+                    <div class="graph-header">
+                        <h2>Driver Performance Throughout Season</h2>
+                        <div class="graph-actions">
+                            <span class="info-tooltip">
+                                <i class="fas fa-info-circle"></i> Points scored per race (cumulative)
+                            </span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Driver Information -->
+        <section id="drivers">
+            <h2 class="section-title">Driver Information & Stats</h2>
+            <div class="driver-cards-grid" id="driverCards">
+                <!-- Driver cards will be dynamically generated here -->
+            </div>
+        </section>
+        
+        <!-- Creative Visualizations -->
+        <section id="creative">
+            <h2 class="section-title">Creative Visualizations</h2>
+            <div class="graph-grid">
+                <div class="graph-card">
+                    <div class="graph-header">
+                        <h2>Lap Time Consistency</h2>
+                        <div class="graph-actions">
+                            <span class="info-tooltip">
+                                <i class="fas fa-info-circle"></i> Standard deviation of lap times (lower is better)
+                            </span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <canvas id="consistencyChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="graph-card">
+                    <div class="graph-header">
+                        <h2>Overtakes vs Positions Defended</h2>
+                        <div class="graph-actions">
+                            <span class="info-tooltip">
+                                <i class="fas fa-info-circle"></i> Aggressiveness vs Defensive skill
+                            </span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <canvas id="overtakesChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="graph-card">
+                    <div class="graph-header">
+                        <h2>Race Strategy Success</h2>
+                        <div class="graph-actions">
+                            <span class="info-tooltip">
+                                <i class="fas fa-info-circle"></i> Positions gained/lost from strategy
+                            </span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <canvas id="strategyChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="graph-card">
+                    <div class="graph-header">
+                        <h2>Points per Track Type</h2>
+                        <div class="graph-actions">
+                            <span class="info-tooltip">
+                                <i class="fas fa-info-circle"></i> Driver specialization by track characteristics
+                            </span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <canvas id="trackTypeChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="graph-card">
+                    <div class="graph-header">
+                        <h2>Driver Development Curve</h2>
+                        <div class="graph-actions">
+                            <span class="info-tooltip">
+                                <i class="fas fa-info-circle"></i> Performance improvement over the season
+                            </span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <canvas id="developmentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="credits">
+                    <p>Created by <strong>Richard Styles</strong> | Email: <a href="mailto:richard.styles2203@gmail.com">richard.styles2203@gmail.com</a></p>
+                    <p>F1 2025 Dashboard &copy; 2025 - All data is simulated for demonstration purposes</p>
+                    <p>Formula 1, F1, and related trademarks are property of Formula One Licensing BV</p>
+                </div>
+                <div class="social-links">
+                    <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Back to Top Button -->
+    <button class="back-to-top" id="backToTop">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // Mobile menu functionality
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            document.getElementById('navLinks').classList.toggle('active');
+        });
+        
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function() {
+                document.getElementById('navLinks').classList.remove('active');
+            });
+        });
+        
+        // Back to top button
+        const backToTopButton = document.getElementById('backToTop');
+        
+        window.addEventListener('scroll', function() {
+            if (window.pageYOffset > 300) {
+                backToTopButton.classList.add('visible');
+            } else {
+                backToTopButton.classList.remove('visible');
+            }
+        });
+        
+        backToTopButton.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // Team colors mapping for 2025 season
+        const teamColors = {
+            'Mercedes': '#00D2BE',
+            'Red Bull': '#0600EF',
+            'Ferrari': '#DC0000',
+            'McLaren': '#FF8000',
+            'Alpine': '#0090FF',
+            'Aston Martin': '#006F62',
+            'RB': '#0036FF',
+            'Sauber': '#52E252',
+            'Haas': '#B6BABD',
+            'Williams': '#00A0DE'
+        };
+        
+        // Driver data for 2025 season (updated to reflect actual 2025 grid)
+        const drivers = [
+            { 
+                id: 1, 
+                name: "Lewis Hamilton", 
+                team: "Mercedes", 
+                number: 44, 
+                country: "GBR", 
+                points: 285, 
+                wins: 4, 
+                podiums: 10, 
+                poles: 3, 
+                fastestLaps: 2, 
+                dnf: 1, 
+                races: 12,
+                headshot: "https://media.formula1.com/content/dam/fom-website/drivers/2023Drivers/hamilton.jpg.img.1920.medium.jpg/1701270073818.jpg",
+                teammateId: 2,
+                qualifyingGap: -0.112,
+                qualifyingWins: 8,
+                raceWins: 7,
+                overtakes: 45,
+                positionsDefended: 32,
+                strategyGain: 12,
+                consistency: 0.15,
+                development: [10, 18, 25, 40, 60, 85, 110, 140, 175, 210, 245, 285]
+            },
+            { 
+                id: 2, 
+                name: "George Russell", 
+                team: "Mercedes", 
+                number: 63, 
+                country: "GBR", 
+                points: 195, 
+                wins: 1, 
+                podiums: 6, 
+                poles: 1, 
+                fastestLaps: 2, 
+                dnf: 2, 
+                races: 12,
+                headshot: "https://media.formula1.com/content/dam/fom-website/drivers/2023Drivers/russell.jpg.img.1920.medium.jpg/1677069773437.jpg",
+                teammateId: 1,
+                qualifyingGap: 0.112,
+                qualifyingWins: 4,
+                raceWins: 5,
+                overtakes: 38,
+                positionsDefended: 28,
+                strategyGain: 8,
+                consistency: 0.18,
+                development: [8, 15, 22, 35, 50, 68, 90, 115, 140, 160, 180, 195]
+            },
+            { 
+                id: 3, 
+                name: "Max Verstappen", 
+                team: "Red Bull", 
+                number: 1, 
+                country: "NED", 
+                points: 312, 
+                wins: 5, 
+                podiums: 11, 
+                poles: 5, 
+                fastestLaps: 4, 
+                dnf: 0, 
+                races: 12,
+                headshot: "https://media.formula1.com/content/dam/fom-website/drivers/2023Drivers/verstappen.jpg.img.1920.medium.jpg/1677069770524.jpg",
+                teammateId: 4,
+                qualifyingGap: -0.215,
+                qualifyingWins: 10,
+                raceWins: 9,
+                overtakes: 32,
+                positionsDefended: 40,
+                strategyGain: 15,
+                consistency: 0.12,
+                development: [25, 52, 80, 110, 145, 180, 215, 245, 270, 290, 305, 312]
+            },
+            { 
+                id: 4, 
+                name: "Sergio Perez", 
+                team: "Red Bull", 
+                number: 11, 
+                country: "MEX", 
+                points: 135, 
+                wins: 0, 
+                podiums: 2, 
+                poles: 0, 
+                fastestLaps: 1, 
+                dnf: 3, 
+                races: 12,
+                headshot: "https://media.formula1.com/content/dam/fom-website/drivers/2023Drivers/perez.jpg.img.1920.medium.jpg/1677069766105.jpg",
+                teammateId: 3,
+                qualifyingGap: 0.215,
+                qualifyingWins: 2,
+                raceWins: 3,
+                overtakes: 42,
+                positionsDefended: 25,
+                strategyGain: 5,
+                consistency: 0.22,
+                development: [12, 25, 40, 55, 70, 85, 100, 110, 120, 125, 130, 135]
+            },
+            { 
+                id: 5, 
+                name: "Charles Leclerc", 
+                team: "Ferrari", 
+                number: 16, 
+                country: "MON", 
+                points: 245, 
+                wins: 3, 
+                podiums: 8, 
+                poles: 4, 
+                fastestLaps: 3, 
+                dnf: 2, 
+                races: 12,
+                headshot: "https://media.formula1.com/content/dam/fom-website/drivers/2023Drivers/leclerc.jpg.img.1920.medium.jpg/1677069771813.jpg",
+                teammateId: 6,
+                qualifyingGap: -0.085,
+                qualifyingWins: 9,
+                raceWins: 8,
+                overtakes: 36,
+                positionsDefended: 30,
+                strategyGain: 10,
+                consistency: 0.16,
+                development: [15, 30, 50, 75, 105, 135, 165, 190, 210, 225, 235, 245]
+            },
+            { 
+                id: 6, 
+                name: "Carlos Sainz", 
+                team: "Ferrari", 
+                number: 55, 
+                country: "ESP", 
+                points: 180, 
+                wins: 1, 
+                podiums: 5, 
+                poles: 1, 
+                fastestLaps: 1, 
+                dnf: 3, 
+                races: 12,
+                headshot: "https://media.formula1.com/content/dam/fom-website/drivers/2023Drivers/sainz.jpg.img.1920.medium.jpg/1677069775147.jpg",
+                teammateId: 5,
+                qualifyingGap: 0.085,
+                qualifyingWins: 3,
+                raceWins: 4,
+                overtakes: 40,
+                positionsDefended: 27,
+                strategyGain: 9,
+                consistency: 0.17,
+                development: [10, 22, 38, 58, 80, 100, 120, 140, 155, 165, 175, 180]
+            },
+            { 
+                id: 7, 
+                name: "Lando Norris", 
+                team: "McLaren", 
+                number: 4, 
+                country: "GBR", 
+                points: 215, 
+                wins: 2, 
+                podiums: 7, 
+                poles: 2, 
+                fastestLaps: 1, 
+                dnf: 1, 
+                races: 12,
+                headshot: "https://media.formula1.com/content/dam/fom-website/drivers/2023Drivers/norris.jpg.img.1920.medium.jpg/1677069776429.jpg",
+                teammateId: 8,
+                qualifyingGap: -0.095,
+                qualifyingWins: 8,
+                raceWins: 8,
+                overtakes: 48,
+                positionsDefended: 31,
+                strategyGain: 11,
+                consistency: 0.14,
+                development: [8, 20, 38, 62, 90, 120, 150, 175, 195, 205, 210, 215]
+            },
+            { 
+                id: 8, 
+                name: "Oscar Piastri", 
+                team: "McLaren", 
+                number: 81, 
+                country: "AUS", 
+                points: 150, 
+                wins: 0, 
+                podiums: 3, 
+                poles: 0, 
+                fastestLaps: 0, 
+                dnf: 2, 
+                races: 12,
+                headshot: "https://media.formula1.com/content/dam/fom-website/drivers/2023Drivers/piastri.jpg.img.1920.medium.jpg/1687240404529.jpg",
+                teammateId: 7,
+                qualifyingGap: 0.095,
+                qualifyingWins: 4,
+                raceWins: 4,
+                overtakes: 35,
+                positionsDefended: 26,
+                strategyGain: 7,
+                consistency: 0.19,
+                development: [6, 15, 28, 45, 65, 85, 105, 120, 135, 145, 150, 150]
+            },
+            { 
+                id: 9, 
+                name: "Fernando Alonso", 
+                team: "Aston Martin", 
+                number: 14, 
+                country: "ESP", 
+                points: 165, 
+                wins: 0, 
+                podiums: 4, 
+                poles: 0, 
+                fastestLaps: 1, 
+                dnf: 1, 
+                races: 12,
+                headshot: "https://media.formula1.com/content/dam/fom-website/drivers/2023Drivers/alonso.jpg.img.1920.medium.jpg/1677069777725.jpg",
+                teammateId: 10,
+                qualifyingGap: -0.125,
+                qualifyingWins: 9,
+                raceWins: 8,
+                overtakes: 33,
+                positionsDefended: 35,
+                strategyGain: 14,
+                consistency: 0.13,
+                development: [12, 25, 42, 65, 90, 110, 130, 145, 155, 160, 163, 165]
+            },
+            { 
+                id: 10, 
+                name: "Lance Stroll", 
+                team: "Aston Martin", 
+                number: 18, 
+                country: "CAN", 
+                points: 85, 
+                wins: 0, 
+                podiums: 1, 
+                poles: 0, 
+                fastestLaps: 0, 
+                dnf: 4, 
+                races: 12,
+                headshot: "https://media.formula1.com/content/dam/fom-website/drivers/2023Drivers/stroll.jpg.img.1920.medium.jpg/1677069779021.jpg",
+                teammateId: 9,
+                qualifyingGap: 0.125,
+                qualifyingWins: 3,
+                raceWins: 4,
+                overtakes: 29,
+                positionsDefended: 22,
+                strategyGain: 3,
+                consistency: 0.21,
+                development: [5, 12, 22, 35, 48, 58, 68, 75, 80, 82, 84, 85]
+            }
+        ];
+        
+        // Team data for 2025 season
+        const teams = [
+            { name: "Mercedes", points: 480, wins: 5, podiums: 16, poles: 4, color: teamColors.Mercedes },
+            { name: "Red Bull", points: 447, wins: 5, podiums: 13, poles: 5, color: teamColors["Red Bull"] },
+            { name: "Ferrari", points: 425, wins: 4, podiums: 13, poles: 5, color: teamColors.Ferrari },
+            { name: "McLaren", points: 365, wins: 2, podiums: 10, poles: 2, color: teamColors.McLaren },
+            { name: "Aston Martin", points: 250, wins: 0, podiums: 5, poles: 0, color: teamColors["Aston Martin"] },
+            { name: "Alpine", points: 120, wins: 0, podiums: 1, poles: 0, color: teamColors.Alpine },
+            { name: "Williams", points: 85, wins: 0, podiums: 0, poles: 0, color: teamColors.Williams },
+            { name: "RB", points: 70, wins: 0, podiums: 0, poles: 0, color: teamColors.RB },
+            { name: "Sauber", points: 55, wins: 0, podiums: 0, poles: 0, color: teamColors.Sauber },
+            { name: "Haas", points: 40, wins: 0, podiums: 0, poles: 0, color: teamColors.Haas }
+        ];
+        
+        // Initialize all charts and data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sort drivers by points for WDC chart
+            const sortedDrivers = [...drivers].sort((a, b) => b.points - a.points);
+            
+            // Create WDC Standings Chart
+            createWDCChart(sortedDrivers);
+            
+            // Create WCC Standings Chart
+            createWCCChart(teams);
+            
+            // Create Qualifying Analysis Charts
+            createQualifyingCharts();
+            
+            // Create Race Analysis Charts
+            createRaceCharts();
+            
+            // Create Creative Visualization Charts
+            createCreativeCharts();
+            
+            // Generate Driver Cards
+            generateDriverCards();
+            
+            // Populate WDC table
+            populateWDCTable(sortedDrivers);
+            
+            // Populate WCC table
+            populateWCCTable(teams);
+        });
+        
+        // Function to toggle between chart and table view
+        function toggleView(chartId, tableId) {
+            const chart = document.getElementById(chartId);
+            const table = document.getElementById(tableId);
+            const chartContainer = chart.parentElement;
+            
+            if (chartContainer.style.display === 'none') {
+                chartContainer.style.display = 'block';
+                table.style.display = 'none';
+            } else {
+                chartContainer.style.display = 'none';
+                table.style.display = 'block';
+            }
+        }
+        
+        // Function to create WDC Standings chart
+        function createWDCChart(driverData) {
+            const ctx = document.getElementById('wdcChart').getContext('2d');
+            
+            // Prepare data
+            const driverNames = driverData.map(d => d.name);
+            const driverPoints = driverData.map(d => d.points);
+            const driverColors = driverData.map(d => teamColors[d.team]);
+            
+            // Create chart
+            const wdcChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: driverNames,
+                    datasets: [{
+                        label: 'Points',
+                        data: driverPoints,
+                        backgroundColor: driverColors,
+                        borderColor: driverColors.map(color => color + 'CC'),
+                        borderWidth: 1,
+                        borderRadius: 5,
+                        hoverBackgroundColor: driverColors.map(color => color + 'DD')
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(26, 26, 26, 0.9)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#333333',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    const driver = driverData[context.dataIndex];
+                                    return [
+                                        `Team: ${driver.team}`,
+                                        `Points: ${driver.points}`,
+                                        `Wins: ${driver.wins}`,
+                                        `Podiums: ${driver.podiums}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Points',
+                                color: '#aaaaaa'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa',
+                                maxRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+            
+            return wdcChart;
+        }
+        
+        // Function to create WCC Standings chart
+        function createWCCChart(teamData) {
+            const ctx = document.getElementById('wccChart').getContext('2d');
+            
+            // Sort teams by points
+            const sortedTeams = [...teamData].sort((a, b) => b.points - a.points);
+            
+            // Prepare data
+            const teamNames = sortedTeams.map(t => t.name);
+            const teamPoints = sortedTeams.map(t => t.points);
+            const teamColorsArray = sortedTeams.map(t => t.color);
+            
+            // Create chart
+            const wccChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: teamNames,
+                    datasets: [{
+                        label: 'Points',
+                        data: teamPoints,
+                        backgroundColor: teamColorsArray,
+                        borderColor: teamColorsArray.map(color => color + 'CC'),
+                        borderWidth: 1,
+                        borderRadius: 5,
+                        hoverBackgroundColor: teamColorsArray.map(color => color + 'DD')
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(26, 26, 26, 0.9)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#333333',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    const team = sortedTeams[context.dataIndex];
+                                    return [
+                                        `Points: ${team.points}`,
+                                        `Wins: ${team.wins}`,
+                                        `Podiums: ${team.podiums}`,
+                                        `Pole Positions: ${team.poles}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Points',
+                                color: '#aaaaaa'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa',
+                                maxRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+            
+            return wccChart;
+        }
+        
+        // Function to create Qualifying Analysis charts
+        function createQualifyingCharts() {
+            // Qualifying Gap Chart
+            const gapCtx = document.getElementById('qualifyingGapChart').getContext('2d');
+            
+            // Filter drivers with teammate data
+            const driversWithGap = drivers.filter(d => d.qualifyingGap !== undefined);
+            const gapDrivers = driversWithGap.map(d => d.name);
+            const gapData = driversWithGap.map(d => d.qualifyingGap);
+            const gapColors = driversWithGap.map(d => d.qualifyingGap < 0 ? '#00FF00' : '#FF0000');
+            
+            new Chart(gapCtx, {
+                type: 'bar',
+                data: {
+                    labels: gapDrivers,
+                    datasets: [{
+                        label: 'Qualifying Gap (seconds)',
+                        data: gapData,
+                        backgroundColor: gapColors,
+                        borderColor: gapColors.map(color => color + 'CC'),
+                        borderWidth: 1,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const driver = driversWithGap[context.dataIndex];
+                                    const gap = driver.qualifyingGap;
+                                    const status = gap < 0 ? 'faster' : 'slower';
+                                    return `${Math.abs(gap)}s ${status} than teammate`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Gap to Teammate (seconds)',
+                                color: '#aaaaaa'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa',
+                                maxRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Qualifying Head-to-Head Chart
+            const h2hCtx = document.getElementById('qualifyingH2HChart').getContext('2d');
+            
+            // Group drivers by team
+            const teamDrivers = {};
+            drivers.forEach(driver => {
+                if (!teamDrivers[driver.team]) {
+                    teamDrivers[driver.team] = [];
+                }
+                teamDrivers[driver.team].push(driver);
+            });
+            
+            // Create data for each team
+            const teamLabels = [];
+            const driver1Wins = [];
+            const driver2Wins = [];
+            const teamColorsArray = [];
+            
+            Object.keys(teamDrivers).forEach(team => {
+                const teamDriverPair = teamDrivers[team];
+                if (teamDriverPair.length === 2) {
+                    teamLabels.push(team);
+                    driver1Wins.push(teamDriverPair[0].qualifyingWins);
+                    driver2Wins.push(teamDriverPair[1].qualifyingWins);
+                    teamColorsArray.push(teamColors[team]);
+                }
+            });
+            
+            new Chart(h2hCtx, {
+                type: 'bar',
+                data: {
+                    labels: teamLabels,
+                    datasets: [
+                        {
+                            label: 'Driver 1 Qualifying Wins',
+                            data: driver1Wins,
+                            backgroundColor: teamColorsArray.map(color => color + '99'),
+                            borderColor: teamColorsArray,
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Driver 2 Qualifying Wins',
+                            data: driver2Wins,
+                            backgroundColor: teamColorsArray.map(color => color + '66'),
+                            borderColor: teamColorsArray,
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const team = teamLabels[context.dataIndex];
+                                    const drivers = teamDrivers[team];
+                                    if (context.datasetIndex === 0) {
+                                        return `${drivers[0].name}: ${drivers[0].qualifyingWins} wins`;
+                                    } else {
+                                        return `${drivers[1].name}: ${drivers[1].qualifyingWins} wins`;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 12,
+                            title: {
+                                display: true,
+                                text: 'Qualifying Wins',
+                                color: '#aaaaaa'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Function to create Race Analysis charts
+        function createRaceCharts() {
+            // Race Head-to-Head Chart
+            const raceH2hCtx = document.getElementById('raceH2HChart').getContext('2d');
+            
+            // Group drivers by team
+            const teamDrivers = {};
+            drivers.forEach(driver => {
+                if (!teamDrivers[driver.team]) {
+                    teamDrivers[driver.team] = [];
+                }
+                teamDrivers[driver.team].push(driver);
+            });
+            
+            // Create data for each team
+            const teamLabels = [];
+            const driver1RaceWins = [];
+            const driver2RaceWins = [];
+            const teamColorsArray = [];
+            
+            Object.keys(teamDrivers).forEach(team => {
+                const teamDriverPair = teamDrivers[team];
+                if (teamDriverPair.length === 2) {
+                    teamLabels.push(team);
+                    driver1RaceWins.push(teamDriverPair[0].raceWins);
+                    driver2RaceWins.push(teamDriverPair[1].raceWins);
+                    teamColorsArray.push(teamColors[team]);
+                }
+            });
+            
+            new Chart(raceH2hCtx, {
+                type: 'bar',
+                data: {
+                    labels: teamLabels,
+                    datasets: [
+                        {
+                            label: 'Driver 1 Race Wins',
+                            data: driver1RaceWins,
+                            backgroundColor: teamColorsArray.map(color => color + '99'),
+                            borderColor: teamColorsArray,
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Driver 2 Race Wins',
+                            data: driver2RaceWins,
+                            backgroundColor: teamColorsArray.map(color => color + '66'),
+                            borderColor: teamColorsArray,
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const team = teamLabels[context.dataIndex];
+                                    const drivers = teamDrivers[team];
+                                    if (context.datasetIndex === 0) {
+                                        return `${drivers[0].name}: ${drivers[0].raceWins} race wins`;
+                                    } else {
+                                        return `${drivers[1].name}: ${drivers[1].raceWins} race wins`;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 12,
+                            title: {
+                                display: true,
+                                text: 'Race Wins (vs Teammate)',
+                                color: '#aaaaaa'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Performance Chart
+            const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+            
+            // Get top 5 drivers for performance chart
+            const topDrivers = [...drivers].sort((a, b) => b.points - a.points).slice(0, 5);
+            const raceLabels = ['Race 1', 'Race 2', 'Race 3', 'Race 4', 'Race 5', 'Race 6', 
+                                'Race 7', 'Race 8', 'Race 9', 'Race 10', 'Race 11', 'Race 12'];
+            
+            const datasets = topDrivers.map(driver => {
+                return {
+                    label: driver.name,
+                    data: driver.development,
+                    borderColor: teamColors[driver.team],
+                    backgroundColor: teamColors[driver.team] + '33',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointHoverRadius: 8
+                };
+            });
+            
+            new Chart(performanceCtx, {
+                type: 'line',
+                data: {
+                    labels: raceLabels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Cumulative Points',
+                                color: '#aaaaaa'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Race',
+                                color: '#aaaaaa'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Function to create Creative Visualization charts
+        function createCreativeCharts() {
+            // Consistency Chart
+            const consistencyCtx = document.getElementById('consistencyChart').getContext('2d');
+            const consistencyDrivers = drivers.map(d => d.name);
+            const consistencyData = drivers.map(d => d.consistency);
+            const consistencyColors = drivers.map(d => teamColors[d.team]);
+            
+            new Chart(consistencyCtx, {
+                type: 'bar',
+                data: {
+                    labels: consistencyDrivers,
+                    datasets: [{
+                        label: 'Lap Time Consistency (Lower is Better)',
+                        data: consistencyData,
+                        backgroundColor: consistencyColors,
+                        borderColor: consistencyColors.map(color => color + 'CC'),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Standard Deviation of Lap Times (seconds)',
+                                color: '#aaaaaa'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa',
+                                maxRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Overtakes vs Positions Defended Chart
+            const overtakesCtx = document.getElementById('overtakesChart').getContext('2d');
+            const overtakesData = drivers.map(d => ({x: d.overtakes, y: d.positionsDefended, label: d.name}));
+            const overtakesColors = drivers.map(d => teamColors[d.team]);
+            
+            new Chart(overtakesCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Drivers',
+                        data: overtakesData,
+                        backgroundColor: overtakesColors,
+                        borderColor: overtakesColors.map(color => color + 'CC'),
+                        borderWidth: 1,
+                        pointRadius: 8,
+                        pointHoverRadius: 12
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const driver = drivers.find(d => d.name === context.raw.label);
+                                    return [
+                                        driver.name,
+                                        `Overtakes: ${driver.overtakes}`,
+                                        `Positions Defended: ${driver.positionsDefended}`,
+                                        `Team: ${driver.team}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Positions Defended',
+                                color: '#aaaaaa'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Overtakes',
+                                color: '#aaaaaa'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Strategy Chart
+            const strategyCtx = document.getElementById('strategyChart').getContext('2d');
+            const strategyDrivers = drivers.map(d => d.name);
+            const strategyData = drivers.map(d => d.strategyGain);
+            const strategyColors = strategyData.map(value => value > 0 ? '#00FF00' : (value < 0 ? '#FF0000' : '#FFFF00'));
+            
+            new Chart(strategyCtx, {
+                type: 'bar',
+                data: {
+                    labels: strategyDrivers,
+                    datasets: [{
+                        label: 'Strategy Gain/Loss',
+                        data: strategyData,
+                        backgroundColor: strategyColors,
+                        borderColor: strategyColors.map(color => color + 'CC'),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.raw;
+                                    return `Positions gained from strategy: ${value > 0 ? '+' : ''}${value}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Positions Gained/Lost',
+                                color: '#aaaaaa'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa',
+                                maxRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Track Type Chart
+            const trackTypeCtx = document.getElementById('trackTypeChart').getContext('2d');
+            
+            // Simulated data for points by track type
+            const trackTypes = ['Power Circuits', 'High Downforce', 'Street Circuits', 'Technical'];
+            const driver1Data = [85, 70, 60, 30]; // Example data
+            const driver2Data = [65, 80, 40, 45]; // Example data
+            
+            new Chart(trackTypeCtx, {
+                type: 'radar',
+                data: {
+                    labels: trackTypes,
+                    datasets: [
+                        {
+                            label: 'Max Verstappen',
+                            data: driver1Data,
+                            borderColor: teamColors["Red Bull"],
+                            backgroundColor: teamColors["Red Bull"] + '33',
+                            pointBackgroundColor: teamColors["Red Bull"]
+                        },
+                        {
+                            label: 'Lewis Hamilton',
+                            data: driver2Data,
+                            borderColor: teamColors["Mercedes"],
+                            backgroundColor: teamColors["Mercedes"] + '33',
+                            pointBackgroundColor: teamColors["Mercedes"]
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            pointLabels: {
+                                color: '#aaaaaa'
+                            },
+                            ticks: {
+                                color: '#aaaaaa',
+                                backdropColor: 'transparent'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Development Chart
+            const developmentCtx = document.getElementById('developmentChart').getContext('2d');
+            
+            // Get young drivers for development comparison
+            const youngDrivers = drivers.filter(d => d.name === "Oscar Piastri" || d.name === "George Russell");
+            const devRaceLabels = ['Race 1', 'Race 3', 'Race 6', 'Race 9', 'Race 12'];
+            
+            const devDatasets = youngDrivers.map(driver => {
+                // Get points at specific races
+                const devData = [
+                    driver.development[0],  // Race 1
+                    driver.development[2],  // Race 3
+                    driver.development[5],  // Race 6
+                    driver.development[8],  // Race 9
+                    driver.development[11]  // Race 12
+                ];
+                
+                return {
+                    label: driver.name,
+                    data: devData,
+                    borderColor: teamColors[driver.team],
+                    backgroundColor: teamColors[driver.team] + '33',
+                    fill: true,
+                    tension: 0.4
+                };
+            });
+            
+            new Chart(developmentCtx, {
+                type: 'line',
+                data: {
+                    labels: devRaceLabels,
+                    datasets: devDatasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const driver = youngDrivers.find(d => d.name === context.dataset.label);
+                                    return `${driver.name}: ${context.raw} points`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Cumulative Points',
+                                color: '#aaaaaa'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Race',
+                                color: '#aaaaaa'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#aaaaaa'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Function to generate driver cards
+        function generateDriverCards() {
+            const driverCardsContainer = document.getElementById('driverCards');
+            
+            drivers.forEach(driver => {
+                const driverCard = document.createElement('div');
+                driverCard.className = 'driver-card';
+                driverCard.style.borderTop = `5px solid ${teamColors[driver.team]}`;
+                
+                // Calculate performance percentage for the meter
+                const maxPoints = Math.max(...drivers.map(d => d.points));
+                const performancePercent = (driver.points / maxPoints) * 100;
+                
+                driverCard.innerHTML = `
+                    <div class="driver-header">
+                        <img src="${driver.headshot}" alt="${driver.name}" class="driver-photo" style="border-color: ${teamColors[driver.team]}">
+                        <div class="driver-info">
+                            <h3 class="driver-name">${driver.name}</h3>
+                            <p class="driver-team">${driver.team}</p>
+                            <span class="driver-number">#${driver.number}</span>
+                        </div>
+                    </div>
+                    <div class="driver-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Championship Position</span>
+                            <span class="stat-value">${drivers.sort((a,b) => b.points - a.points).findIndex(d => d.id === driver.id) + 1}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Points</span>
+                            <span class="stat-value">${driver.points}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Wins</span>
+                            <span class="stat-value">${driver.wins}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Podiums</span>
+                            <span class="stat-value">${driver.podiums}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Pole Positions</span>
+                            <span class="stat-value">${driver.poles}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Fastest Laps</span>
+                            <span class="stat-value">${driver.fastestLaps}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Performance</span>
+                            <span class="stat-value">${Math.round(performancePercent)}%</span>
+                        </div>
+                        <div class="performance-meter">
+                            <div class="performance-fill" style="width: ${performancePercent}%; background-color: ${teamColors[driver.team]}"></div>
+                        </div>
+                    </div>
+                `;
+                
+                driverCardsContainer.appendChild(driverCard);
+            });
+        }
+        
+        // Function to populate WDC table
+        function populateWDCTable(driverData) {
+            const tableBody = document.getElementById('wdcTableBody');
+            
+            driverData.forEach((driver, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><strong>${driver.name}</strong></td>
+                    <td><span style="color: ${teamColors[driver.team]}">${driver.team}</span></td>
+                    <td>${driver.points}</td>
+                    <td>${driver.wins}</td>
+                    <td>${driver.podiums}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Function to populate WCC table
+        function populateWCCTable(teamData) {
+            const tableBody = document.getElementById('wccTableBody');
+            
+            // Sort teams by points
+            const sortedTeams = [...teamData].sort((a, b) => b.points - a.points);
+            
+            sortedTeams.forEach((team, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><strong style="color: ${team.color}">${team.name}</strong></td>
+                    <td>${team.points}</td>
+                    <td>${team.wins}</td>
+                    <td>${team.podiums}</td>
+                    <td>${team.poles}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
